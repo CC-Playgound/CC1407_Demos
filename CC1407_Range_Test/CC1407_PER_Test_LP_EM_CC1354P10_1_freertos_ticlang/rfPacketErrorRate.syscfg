@@ -1,0 +1,136 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --board "/ti/boards/LP_EM_CC1354P10_1" --device "CC1354P10RSK" --part "Default" --package "RSK" --rtos "freertos" --product "simplelink_cc13xx_cc26xx_sdk@8.32.00.07" --product "simplelink_trx_plugin@1.00.00.53"
+ * @v2CliArgs --device "CC1354P10" --package "VQFN (RSK)" --board "/ti/boards/LP_EM_CC1354P10_1" --rtos "freertos" --product "simplelink_cc13xx_cc26xx_sdk@8.32.00.07" --product "simplelink_trx_plugin@1.00.00.53"
+ * @versions {"tool":"1.21.1+3772"}
+ */
+const BOOSTXL_SHARP128 = scripting.addHardware("/ti/boards/boosterpacks/BOOSTXL-SHARP128");
+
+/**
+ * Import the modules used in this configuration.
+ */
+const FreeRTOS = scripting.addModule("/freertos/FreeRTOS");
+const CCFG     = scripting.addModule("/ti/devices/CCFG");
+const rfdesign = scripting.addModule("/ti/devices/radioconfig/rfdesign");
+const Display  = scripting.addModule("/ti/display/Display");
+const Display1 = Display.addInstance();
+const Display2 = Display.addInstance();
+const GPIO     = scripting.addModule("/ti/drivers/GPIO");
+const GPIO1    = GPIO.addInstance();
+const GPIO2    = GPIO.addInstance();
+const GPIO3    = GPIO.addInstance();
+const GPIO4    = GPIO.addInstance();
+const GPIO5    = GPIO.addInstance();
+const GPIO6    = GPIO.addInstance();
+const GPIO7    = GPIO.addInstance();
+const RF       = scripting.addModule("/ti/drivers/RF");
+const SPI      = scripting.addModule("/ti/drivers/SPI", {}, false);
+const SPI1     = SPI.addInstance();
+const SPI2     = SPI.addInstance();
+const Timer    = scripting.addModule("/ti/drivers/Timer", {}, false);
+const Timer1   = Timer.addInstance();
+const Settings = scripting.addModule("/ti/posix/freertos/Settings");
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+CCFG.xoscCapArray            = true;
+CCFG.xoscCapArrayDelta       = 0xD5;
+CCFG.enableBootloader        = true;
+CCFG.dioBootloaderBackdoor   = 15;
+CCFG.levelBootloaderBackdoor = "Active low";
+CCFG.ccfgTemplate.$name      = "ti_devices_CCFG_CCFGCC26XXTemplate0";
+
+rfdesign.rfDesign = "LP_EM_CC1354P10_1";
+
+Display1.$hardware                = system.deviceData.board.components.XDS110UART;
+Display1.$name                    = "CONFIG_DISPLAY";
+Display1.uart.$name               = "CONFIG_DISPLAY_UART";
+Display1.uart.txPinInstance.$name = "CONFIG_PIN_UART_TX";
+Display1.uart.rxPinInstance.$name = "CONFIG_PIN_UART_RX";
+
+Display2.$name                = "CONFIG_DISPLAY_SHARP_LCD";
+Display2.displayType          = "LCD";
+Display2.lcdEnablePin.$assign = "boosterpack.5";
+Display2.lcdPowerPin.$assign  = "boosterpack.2";
+Display2.lcdCSPin.$assign     = "boosterpack.6";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to Sharp128 LCD Enable on the CC1354P10 LaunchPad Band 1\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Display2, "lcdEnablePin");
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to Sharp128 LCD Power on the CC1354P10 LaunchPad Band 1\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Display2, "lcdPowerPin");
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to Sharp128 LCD SPI Chip Select on the CC1354P10 LaunchPad Band 1\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Display2, "lcdCSPin");
+
+GPIO1.$hardware        = system.deviceData.board.components["BTN-1"];
+GPIO1.$name            = "CONFIG_GPIO_BTN1";
+GPIO1.pull             = "Pull Up";
+GPIO1.interruptTrigger = "Falling Edge";
+
+GPIO2.$hardware        = system.deviceData.board.components["BTN-2"];
+GPIO2.$name            = "CONFIG_GPIO_BTN2";
+GPIO2.pull             = "Pull Up";
+GPIO2.interruptTrigger = "Falling Edge";
+
+GPIO3.$name     = "CONFIG_GPIO_GLED";
+GPIO3.$hardware = system.deviceData.board.components.LED_GREEN;
+
+GPIO4.$name     = "CONFIG_GPIO_RLED";
+GPIO4.$hardware = system.deviceData.board.components.LED_RED;
+
+GPIO5.$name            = "TRX_HOST_SPI_INT";
+GPIO5.pull             = "Pull Up";
+GPIO5.interruptTrigger = "Falling Edge";
+GPIO5.gpioPin.$assign  = "boosterpack.23";
+
+GPIO6.$name              = "TRX_HOST_SPI_CS";
+GPIO6.mode               = "Output";
+GPIO6.initialOutputState = "High";
+GPIO6.gpioPin.$assign    = "boosterpack.18";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad SPI Bus Chip Select on the CC1354P10 LaunchPad Band 1\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", GPIO6, "gpioPin");
+
+GPIO7.$name              = "TRX_RESET";
+GPIO7.mode               = "Output";
+GPIO7.initialOutputState = "High";
+GPIO7.gpioPin.$assign    = "boosterpack.36";
+
+RF.$hardware = system.deviceData.board.components["SKY13317-373LF"];
+
+SPI1.$name       = "CONFIG_SPI_0";
+Display2.spi     = SPI1;
+SPI1.$hardware   = null;
+SPI1.spi.$assign = "SPI1";
+
+SPI2.$name                 = "TRX_HOST_SPI_CONTROLLER";
+SPI2.$hardware             = system.deviceData.board.components.LP_SPI_BUS;
+SPI2.pociPinInstance.$name = "CONFIG_SPI_POCI";
+SPI2.picoPinInstance.$name = "CONFIG_SPI_PICO";
+SPI2.spi.$assign           = "SPI0";
+
+Timer1.$name               = "CONFIG_TIMER_0";
+Timer1.useGPTimer          = true;
+Timer1.timerInstance.$name = "CONFIG_GPTIMER_0";
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+Display1.uart.uart.$suggestSolution         = "UART0";
+Display1.uart.uart.txPin.$suggestSolution   = "boosterpack.4";
+Display1.uart.uart.rxPin.$suggestSolution   = "boosterpack.3";
+GPIO1.gpioPin.$suggestSolution              = "boosterpack.11";
+GPIO2.gpioPin.$suggestSolution              = "boosterpack.17";
+GPIO3.gpioPin.$suggestSolution              = "DIO_7";
+GPIO4.gpioPin.$suggestSolution              = "DIO_6";
+RF.rfAntennaPin0.$suggestSolution           = "DIO_34";
+RF.rfAntennaPin1.$suggestSolution           = "DIO_3";
+RF.rfAntennaPin2.$suggestSolution           = "DIO_35";
+SPI1.spi.sclkPin.$suggestSolution           = "boosterpack.19";
+SPI1.spi.pociPin.$suggestSolution           = "boosterpack.31";
+SPI1.spi.picoPin.$suggestSolution           = "boosterpack.32";
+SPI1.spi.dmaRxChannel.$suggestSolution      = "DMA_CH16";
+SPI1.spi.dmaTxChannel.$suggestSolution      = "DMA_CH17";
+SPI2.spi.sclkPin.$suggestSolution           = "boosterpack.7";
+SPI2.spi.pociPin.$suggestSolution           = "boosterpack.14";
+SPI2.spi.picoPin.$suggestSolution           = "boosterpack.15";
+SPI2.spi.dmaRxChannel.$suggestSolution      = "DMA_CH3";
+SPI2.spi.dmaTxChannel.$suggestSolution      = "DMA_CH4";
+Timer1.timerInstance.timer.$suggestSolution = "GPTM0";
