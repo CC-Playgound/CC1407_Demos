@@ -7,7 +7,8 @@
 **/FlashROM/
 **/FlashOnly*/
 **/configPkg/
-**/settings
+**/.launches
+**/.settings
 **/config/src
 **/tirtos/src
 **/tirtos/iar/config/
